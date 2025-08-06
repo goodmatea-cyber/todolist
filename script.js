@@ -32,15 +32,18 @@ class TodoManager {
 
     // 오늘 날짜를 로컬 기준으로 반환하는 함수
     getLocalTodayString() {
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
+        return this.getLocalDateString(new Date());
+    }
+    // 임의의 Date 객체를 로컬 기준 yyyy-mm-dd로 반환
+    getLocalDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
     }
 
     setDefaultDate() {
-        const today = getLocalTodayString();
+        const today = this.getLocalTodayString();
         document.getElementById('todoDate').value = today;
     }
 
@@ -140,8 +143,8 @@ class TodoManager {
                     <div class="todo-date">${formattedDate}</div>
                 </div>
                 <div class="todo-actions">
-                    <button class="edit-btn" onclick="todoManager.editTodo(${todo.id})">수정</button>
-                    <button class="delete-btn" onclick="todoManager.deleteTodo(${todo.id})">삭제</button>
+                    <button class="edit-btn" data-id="${todo.id}" data-action="edit">수정</button>
+                    <button class="delete-btn" data-id="${todo.id}" data-action="delete">삭제</button>
                 </div>
             `;
 
@@ -150,6 +153,15 @@ class TodoManager {
             checkbox.addEventListener('change', () => this.toggleTodo(todo.id));
 
             todoList.appendChild(todoItem);
+        });
+
+        // 수정/삭제 버튼 이벤트 위임
+        todoList.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = Number(btn.dataset.id);
+            if (btn.dataset.action === 'edit') this.editTodo(id);
+            if (btn.dataset.action === 'delete') this.deleteTodo(id);
         });
     }
 
@@ -169,12 +181,12 @@ class TodoManager {
         
         calendarDays.innerHTML = '';
         
-        const today = getLocalTodayString();
+        const today = this.getLocalTodayString();
         
         for (let i = 0; i < 42; i++) {
             const currentDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
             
-            const dateString = currentDate.toISOString().split('T')[0];
+            const dateString = this.getLocalDateString(currentDate);
             const isCurrentMonth = currentDate.getMonth() === month;
             const isToday = dateString === today;
             
