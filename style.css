@@ -314,10 +314,16 @@ header h1 {
     color: white;
 }
 .calendar-day-number {
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 5px;
-    color: inherit;
+    color: #222 !important;
     font-size: 1rem;
+}
+.calendar-day.today .calendar-day-number {
+    color: #fff !important;
+}
+.calendar-day.other-month .calendar-day-number {
+    color: #a0aec0 !important;
 }
 .calendar-todos {
     font-size: 11px;
